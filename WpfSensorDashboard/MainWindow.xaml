@@ -1,0 +1,308 @@
+﻿<Window x:Class="WpfSensorDashboard.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:WpfSensorDashboard"
+        mc:Ignorable="d"
+        Title="Sensor Data Dashboard" Icon="Picture/light_32.png" Height="450" Width="900"
+        Background="#0D1117" WindowStartupLocation="CenterScreen"
+        WindowStyle="None" ResizeMode="NoResize"
+        PreviewKeyDown="Window_PreviewKeyDown">
+
+    <Grid Margin="20,10,20,20" PreviewMouseLeftButtonDown="TopBar_MouseLeftButtonDown">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0"
+              Margin="12,4,12,0"
+              Background="Transparent">
+            <Grid.Resources>
+
+                <!-- ── 標題列按鈕共用樣式 ── -->
+                <Style x:Key="ChromeButtonStyle" TargetType="Button">
+                    <Setter Property="Background"       Value="#1A2230"/>
+                    <Setter Property="BorderBrush"      Value="#42506B"/>
+                    <Setter Property="BorderThickness"  Value="1.2"/>
+                    <Setter Property="Cursor"           Value="Hand"/>
+                    <Setter Property="Template">
+                        <Setter.Value>
+                            <ControlTemplate TargetType="Button">
+                                <Border x:Name="Bg"
+                                        Background="{TemplateBinding Background}"
+                                        BorderBrush="{TemplateBinding BorderBrush}"
+                                        BorderThickness="{TemplateBinding BorderThickness}">
+                                    <ContentPresenter HorizontalAlignment="Center"
+                                                      VerticalAlignment="Center"/>
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="Bg" Property="Background" Value="#263348"/>
+                                    </Trigger>
+                                    <Trigger Property="IsPressed" Value="True">
+                                        <Setter TargetName="Bg" Property="Background" Value="#0E151E"/>
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+                </Style>
+
+                <Style x:Key="DashboardComboBoxStyle" TargetType="{x:Type ComboBox}">
+                    <Setter Property="Foreground" Value="#F4F7FF"/>
+                    <Setter Property="Background" Value="#0F1724"/>
+                    <Setter Property="BorderBrush" Value="#2E3A52"/>
+                    <Setter Property="BorderThickness" Value="1.2"/>
+                    <Setter Property="FontSize" Value="15"/>
+                    <Setter Property="FontWeight" Value="Bold"/>
+                    <Setter Property="Template">
+                        <Setter.Value>
+                            <ControlTemplate TargetType="{x:Type ComboBox}">
+                                <Grid>
+                                    <Border Background="{TemplateBinding Background}"
+                                            BorderBrush="{TemplateBinding BorderBrush}"
+                                            BorderThickness="{TemplateBinding BorderThickness}" />
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="30"/>
+                                        </Grid.ColumnDefinitions>
+                                        <ContentPresenter Grid.Column="0"
+                                                          Margin="10,0,6,0"
+                                                          VerticalAlignment="Center"
+                                                          HorizontalAlignment="Left"
+                                                          Content="{TemplateBinding SelectionBoxItem}" />
+                                        <Border Grid.Column="1"
+                                                Background="#131E30"
+                                                BorderBrush="#2E3A52"
+                                                BorderThickness="1,0,0,0">
+                                            <Path Width="8"
+                                                  Height="5"
+                                                  HorizontalAlignment="Center"
+                                                  VerticalAlignment="Center"
+                                                  Fill="#D9E1F2"
+                                                  Data="M 0 0 L 8 0 L 4 5 Z"/>
+                                        </Border>
+                                    </Grid>
+                                    <ToggleButton Background="Transparent"
+                                                  BorderThickness="0"
+                                                  Focusable="False"
+                                                  OverridesDefaultStyle="True"
+                                                  IsChecked="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
+                                                  ClickMode="Press">
+                                        <ToggleButton.Template>
+                                            <ControlTemplate TargetType="{x:Type ToggleButton}">
+                                                <Border x:Name="HoverLayer" Background="Transparent"/>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter TargetName="HoverLayer" Property="Background" Value="#26000000"/>
+                                                    </Trigger>
+                                                    <Trigger Property="IsPressed" Value="True">
+                                                        <Setter TargetName="HoverLayer" Property="Background" Value="#36000000"/>
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </ToggleButton.Template>
+                                    </ToggleButton>
+                                    <Popup IsOpen="{TemplateBinding IsDropDownOpen}"
+                                           Placement="Bottom"
+                                           AllowsTransparency="True"
+                                           Focusable="False"
+                                           PopupAnimation="Slide">
+                                        <Border Background="#152033"
+                                                BorderBrush="#2E3A52"
+                                                BorderThickness="1"
+                                                MinWidth="{TemplateBinding ActualWidth}">
+                                            <ScrollViewer>
+                                                <StackPanel IsItemsHost="True"/>
+                                            </ScrollViewer>
+                                        </Border>
+                                    </Popup>
+                                </Grid>
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+                </Style>
+                <Style TargetType="ComboBoxItem">
+                    <Setter Property="Foreground" Value="#EAF0FB"/>
+                    <Setter Property="Background" Value="#152033"/>
+                    <Setter Property="FontWeight" Value="SemiBold"/>
+                </Style>
+            </Grid.Resources>
+
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <StackPanel Grid.Column="0" Orientation="Vertical" VerticalAlignment="Center">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Rectangle Width="4" Height="20" Fill="#4A90E2" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                    <TextBlock Text="Sensor Data" Foreground="White" FontSize="20" FontWeight="Medium" VerticalAlignment="Center"/>
+                </StackPanel>
+                <!-- 連線狀態燈號，預設隱藏，Monitor Tool 模式才顯示 -->
+                <StackPanel x:Name="StatusPanel" Orientation="Horizontal"
+                            Margin="14,5,0,0" Visibility="Collapsed">
+                    <Ellipse x:Name="StatusLight"
+                             Width="11" Height="11"
+                             Fill="#4EBA7D"
+                             VerticalAlignment="Center"
+                             Margin="0,0,7,0"/>
+                    <TextBlock x:Name="StatusText"
+                               Text=""
+                               Foreground="#8A909F"
+                               FontSize="13"
+                               VerticalAlignment="Center"/>
+                </StackPanel>
+            </StackPanel>
+
+            <ComboBox Grid.Column="1"
+                      Width="172"
+                      Height="32"
+                      HorizontalAlignment="Center"
+                      VerticalAlignment="Center"
+                      Style="{StaticResource DashboardComboBoxStyle}"
+                      SelectedIndex="0"
+                      Padding="0"
+                      SelectionChanged="ModeComboBox_SelectionChanged">
+                <ComboBoxItem Content="Monitor Tool"/>
+                <ComboBoxItem Content="Simu"/>
+            </ComboBox>
+
+            <StackPanel Grid.Column="2" Orientation="Horizontal"
+                        VerticalAlignment="Center" HorizontalAlignment="Right">
+
+                <!-- ── 最大化 / 還原按鈕 ── -->
+                <Button x:Name="MaximizeButton"
+                        Width="44" Height="40"
+                        Click="MaximizeButton_Click"
+                        Style="{StaticResource ChromeButtonStyle}"
+                        ToolTip="全螢幕 / 還原視窗"
+                        Margin="0,0,6,0">
+                    <!-- 16×16 icon canvas：視窗框 + 標題列線 -->
+                    <Viewbox Width="14" Height="14" Stretch="Uniform">
+                        <Canvas Width="16" Height="16">
+                            <Path x:Name="MaxIconPath"
+                                  Stroke="#8AABDC" StrokeThickness="1.8"
+                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                  StrokeLineJoin="Round" Fill="Transparent"
+                                  Data="M 1,1 L 15,1 L 15,15 L 1,15 Z  M 1,4.5 L 15,4.5"/>
+                        </Canvas>
+                    </Viewbox>
+                </Button>
+
+                <!-- ── 關閉按鈕 ── -->
+                <Button Width="52" Height="40"
+                        Click="CloseButton_Click"
+                        Style="{StaticResource ChromeButtonStyle}"
+                        ToolTip="關閉">
+                    <!-- X 用 Path 畫，比字型對齊更準 -->
+                    <Viewbox Width="13" Height="13" Stretch="Uniform">
+                        <Canvas Width="14" Height="14">
+                            <Path Stroke="#FFB0B8" StrokeThickness="2.2"
+                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                  Data="M 1,1 L 13,13 M 13,1 L 1,13"/>
+                        </Canvas>
+                    </Viewbox>
+                </Button>
+
+            </StackPanel>
+        </Grid>
+
+        <!-- Alt+A 設定面板：獨立 Row，不影響 Header 排版 -->
+        <StackPanel x:Name="RangePanel"
+                    Grid.Row="1"
+                    Orientation="Horizontal"
+                    Visibility="Collapsed"
+                    HorizontalAlignment="Right"
+                    Margin="12,4,12,0">
+            <TextBlock Text="Raw Max" Foreground="#8A909F" FontSize="12"
+                       VerticalAlignment="Center" Margin="0,0,6,0"/>
+            <TextBox x:Name="MaxTextBox"
+                     Width="72" Height="28"
+                     Background="#0F1724" Foreground="#F4F7FF"
+                     BorderBrush="#2E3A52" BorderThickness="1.2"
+                     FontSize="14" FontFamily="Consolas"
+                     Padding="6,0" VerticalContentAlignment="Center"
+                     Text="{Binding RawDataMax, RelativeSource={RelativeSource AncestorType=Window}, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                     PreviewTextInput="RangeTextBox_PreviewTextInput"
+                     DataObject.Pasting="RangeTextBox_Pasting"
+                     LostFocus="RangeTextBox_LostFocus"
+                     Margin="0,0,14,0"/>
+            <TextBlock Text="Raw Min" Foreground="#8A909F" FontSize="12"
+                       VerticalAlignment="Center" Margin="0,0,6,0"/>
+            <TextBox x:Name="MinTextBox"
+                     Width="72" Height="28"
+                     Background="#0F1724" Foreground="#F4F7FF"
+                     BorderBrush="#2E3A52" BorderThickness="1.2"
+                     FontSize="14" FontFamily="Consolas"
+                     Padding="6,0" VerticalContentAlignment="Center"
+                     Text="{Binding RawDataMin, RelativeSource={RelativeSource AncestorType=Window}, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                     PreviewTextInput="RangeTextBox_PreviewTextInput"
+                     DataObject.Pasting="RangeTextBox_Pasting"
+                     LostFocus="RangeTextBox_LostFocus"
+                     Margin="0,0,14,0"/>
+            <TextBlock Text="檔位 Max" Foreground="#8A909F" FontSize="12"
+                       VerticalAlignment="Center" Margin="0,0,6,0"/>
+            <TextBox x:Name="LvlMaxTextBox"
+                     Width="52" Height="28"
+                     Background="#0F1724" Foreground="#F4F7FF"
+                     BorderBrush="#2E3A52" BorderThickness="1.2"
+                     FontSize="14" FontFamily="Consolas"
+                     Padding="6,0" VerticalContentAlignment="Center"
+                     Text="{Binding LightLevelMax, RelativeSource={RelativeSource AncestorType=Window}, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                     PreviewTextInput="RangeTextBox_PreviewTextInput"
+                     DataObject.Pasting="RangeTextBox_Pasting"
+                     LostFocus="LvlTextBox_LostFocus"
+                     Margin="0,0,14,0"/>
+            <TextBlock Text="檔位 Min" Foreground="#8A909F" FontSize="12"
+                       VerticalAlignment="Center" Margin="0,0,6,0"/>
+            <TextBox x:Name="LvlMinTextBox"
+                     Width="52" Height="28"
+                     Background="#0F1724" Foreground="#F4F7FF"
+                     BorderBrush="#2E3A52" BorderThickness="1.2"
+                     FontSize="14" FontFamily="Consolas"
+                     Padding="6,0" VerticalContentAlignment="Center"
+                     Text="{Binding LightLevelMin, RelativeSource={RelativeSource AncestorType=Window}, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                     PreviewTextInput="RangeTextBox_PreviewTextInput"
+                     DataObject.Pasting="RangeTextBox_Pasting"
+                     LostFocus="LvlTextBox_LostFocus"/>
+        </StackPanel>
+
+        <UniformGrid Grid.Row="2" Columns="3" Margin="0,10,0,0">
+
+            <local:SensorCard x:Name="CardB"
+                              SensorName="B SENSOR"
+                              ThemeColor="#4A90E2"
+                              LightLevel="3"
+                              RawData="2500"
+                              RawDataMax="{Binding RawDataMax, RelativeSource={RelativeSource AncestorType=Window}}"
+                              RawDataMin="{Binding RawDataMin, RelativeSource={RelativeSource AncestorType=Window}}"
+                              LightLevelMin="{Binding LightLevelMin, RelativeSource={RelativeSource AncestorType=Window}}"
+                              LightLevelMax="{Binding LightLevelMax, RelativeSource={RelativeSource AncestorType=Window}}"/>
+            
+            <local:SensorCard x:Name="CardG"
+                              SensorName="G SENSOR"
+                              ThemeColor="#4EBA7D"
+                              LightLevel="2"
+                              RawData="2500"
+                              RawDataMax="{Binding RawDataMax, RelativeSource={RelativeSource AncestorType=Window}}"
+                              RawDataMin="{Binding RawDataMin, RelativeSource={RelativeSource AncestorType=Window}}"
+                              LightLevelMin="{Binding LightLevelMin, RelativeSource={RelativeSource AncestorType=Window}}"
+                              LightLevelMax="{Binding LightLevelMax, RelativeSource={RelativeSource AncestorType=Window}}"/>
+            <local:SensorCard x:Name="CardR"
+                              SensorName="R SENSOR"
+                              ThemeColor="#EE6B60"
+                              LightLevel="1"
+                              RawData="2500"
+                              RawDataMax="{Binding RawDataMax, RelativeSource={RelativeSource AncestorType=Window}}"
+                              RawDataMin="{Binding RawDataMin, RelativeSource={RelativeSource AncestorType=Window}}"
+                              LightLevelMin="{Binding LightLevelMin, RelativeSource={RelativeSource AncestorType=Window}}"
+                              LightLevelMax="{Binding LightLevelMax, RelativeSource={RelativeSource AncestorType=Window}}"/>
+        </UniformGrid>
+    </Grid>
+</Window>
